@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TodoApp</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-left">
+      <button class="menu-toggle" id="menuToggle">&#9776;</button>
+      <h1 class="logo">&#10003; TodoApp</h1>
+    </div>
+    <div class="header-right">
+      <div class="search-box">
+        <span class="search-icon">&#128269;</span>
+        <input type="text" id="searchInput" placeholder="タスクを検索...">
+      </div>
+      <button class="theme-toggle" id="themeToggle">&#127769;</button>
+    </div>
+  </header>
+
+  <div class="app-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-section">
+        <h3 class="sidebar-title">フィルター</h3>
+        <ul class="filter-list">
+          <li class="filter-item active" data-filter="all">
+            <span class="filter-icon">&#128203;</span>
+            <span>すべて</span>
+            <span class="filter-count" id="countAll">0</span>
+          </li>
+          <li class="filter-item" data-filter="active">
+            <span class="filter-icon">&#11093;</span>
+            <span>未完了</span>
+            <span class="filter-count" id="countActive">0</span>
+          </li>
+          <li class="filter-item" data-filter="completed">
+            <span class="filter-icon">&#9989;</span>
+            <span>完了済み</span>
+            <span class="filter-count" id="countCompleted">0</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="sidebar-section">
+        <h3 class="sidebar-title">優先度</h3>
+        <ul class="filter-list">
+          <li class="filter-item" data-filter="priority-high">
+            <span class="priority-dot high"></span>
+            <span>高</span>
+            <span class="filter-count" id="countHigh">0</span>
+          </li>
+          <li class="filter-item" data-filter="priority-medium">
+            <span class="priority-dot medium"></span>
+            <span>中</span>
+            <span class="filter-count" id="countMedium">0</span>
+          </li>
+          <li class="filter-item" data-filter="priority-low">
+            <span class="priority-dot low"></span>
+            <span>低</span>
+            <span class="filter-count" id="countLow">0</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-title-row">
+          <h3 class="sidebar-title">カテゴリー</h3>
+          <button class="add-category-btn" id="addCategoryBtn" title="カテゴリーを追加">+</button>
+        </div>
+        <ul class="filter-list" id="categoryList"></ul>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+      <!-- Stats Bar -->
+      <div class="stats-bar">
+        <div class="stat-item">
+          <span class="stat-number" id="statTotal">0</span>
+          <span class="stat-label">合計</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-number active" id="statActive">0</span>
+          <span class="stat-label">未完了</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-number completed" id="statCompleted">0</span>
+          <span class="stat-label">完了</span>
+        </div>
+        <div class="progress-container">
+          <div class="progress-bar-track">
+            <div class="progress-bar" id="progressBar" style="width:0%"></div>
+          </div>
+          <span class="progress-text" id="progressText">0%</span>
+        </div>
+      </div>
+
+      <!-- List Header -->
+      <div class="list-header">
+        <h2 class="list-title" id="listTitle">すべてのタスク</h2>
+        <div class="list-actions">
+          <select id="sortSelect" class="sort-select">
+            <option value="created-desc">作成日（新しい順）</option>
+            <option value="created-asc">作成日（古い順）</option>
+            <option value="due-asc">期限日（近い順）</option>
+            <option value="priority">優先度順</option>
+            <option value="alphabetical">あいうえお順</option>
+          </select>
+          <button class="btn-clear-completed" id="clearCompleted">完了済みを削除</button>
+        </div>
+      </div>
+
+      <!-- Todo List -->
+      <div class="todo-list" id="todoList"></div>
+
+      <!-- Empty State -->
+      <div class="empty-state" id="emptyState" style="display:none">
+        <div class="empty-icon">&#128235;</div>
+        <h3>タスクがありません</h3>
+        <p>右下の + ボタンからタスクを追加しましょう</p>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- FAB -->
+  <button class="fab" id="addTodoBtn" title="タスクを追加">+</button>
+
+  <!-- Todo Modal -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">タスクを追加</h2>
+        <button class="modal-close" id="modalClose">&times;</button>
+      </div>
+      <form id="todoForm">
+        <div class="form-group">
+          <label for="todoTitle">タイトル <span class="required">*</span></label>
+          <input type="text" id="todoTitle" placeholder="タスクのタイトルを入力" required>
+        </div>
+        <div class="form-group">
+          <label for="todoDescription">説明</label>
+          <textarea id="todoDescription" placeholder="詳細（任意）" rows="3"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="todoPriority">優先度</label>
+            <select id="todoPriority">
+              <option value="low">&#128994; 低</option>
+              <option value="medium" selected>&#128993; 中</option>
+              <option value="high">&#128308; 高</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="todoCategory">カテゴリー</label>
+            <select id="todoCategory">
+              <option value="">カテゴリーなし</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="todoDueDate">期限日</label>
+          <input type="date" id="todoDueDate">
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" id="cancelBtn">キャンセル</button>
+          <button type="submit" class="btn-primary" id="submitBtn">追加する</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Category Modal -->
+  <div class="modal-overlay" id="categoryModalOverlay">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2>カテゴリーを追加</h2>
+        <button class="modal-close" id="categoryModalClose">&times;</button>
+      </div>
+      <div class="form-group">
+        <label for="categoryName">カテゴリー名</label>
+        <input type="text" id="categoryName" placeholder="例: 仕事、個人、買い物">
+      </div>
+      <div class="form-group">
+        <label>カラー</label>
+        <div class="color-picker" id="colorPicker">
+          <span class="color-option selected" data-color="#6366f1" style="background:#6366f1"></span>
+          <span class="color-option" data-color="#ec4899" style="background:#ec4899"></span>
+          <span class="color-option" data-color="#f59e0b" style="background:#f59e0b"></span>
+          <span class="color-option" data-color="#10b981" style="background:#10b981"></span>
+          <span class="color-option" data-color="#3b82f6" style="background:#3b82f6"></span>
+          <span class="color-option" data-color="#ef4444" style="background:#ef4444"></span>
+          <span class="color-option" data-color="#8b5cf6" style="background:#8b5cf6"></span>
+          <span class="color-option" data-color="#06b6d4" style="background:#06b6d4"></span>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" id="cancelCategoryBtn">キャンセル</button>
+        <button type="button" class="btn-primary" id="saveCategoryBtn">追加する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
